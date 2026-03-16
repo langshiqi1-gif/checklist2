@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Matata · 每日打卡</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --surface: #FFFFFF;
+    --warm: #F5EFE6;
+    --border: #EDE5D8;
+    --text-primary: #3D3028;
+    --text-secondary: #9A8880;
+    --text-hint: #C4B5AB;
+    --green: #8BB87A;
+    --green-light: #EEF5EB;
+    --purple-light: #F0EEF9;
+    --blue-light: #EDF3FB;
+    --pink-light: #FBF0F4;
+    --amber-light: #FBF5EC;
+    --red-soft: #FDECEA;
+    --red-text: #C0726A;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  /* Header */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .app-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 13px;
+    color: var(--text-hint);
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .date-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .nav-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .nav-btn:active { background: var(--warm); transform: scale(0.95); }
+
+  .date-info { text-align: center; flex: 1; }
+  .date-main { font-size: 18px; font-weight: 500; color: var(--text-primary); line-height: 1.2; }
+  .date-sub { font-size: 12px; color: var(--text-hint); margin-top: 2px; }
+
+  .deadline-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--red-soft);
+    color: var(--red-text);
+    font-weight: 500;
+    margin-top: 4px;
+  }
+
+  /* Progress */
+  .progress-section {
+    padding: 14px 20px 0;
+  }
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .progress-label { font-size: 12px; color: var(--text-hint); }
+  .progress-pct { font-size: 12px; font-weight: 500; color: var(--green); }
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #A8C5A0, #8BB87A);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  /* Content */
+  .content { padding: 16px 20px; }
+
+  .section { margin-bottom: 20px; }
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-hint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+
+  .task-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 15px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 7px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    border: 1px solid transparent;
+  }
+  .task-card:active { transform: scale(0.98); }
+  .task-card.tag-routine { background: var(--amber-light); border-color: #EDE0CC; }
+  .task-card.tag-fitness { background: var(--green-light); border-color: #D4E8D0; }
+  .task-card.tag-cantonese { background: var(--purple-light); border-color: #DDD9F0; }
+  .task-card.tag-korean { background: var(--pink-light); border-color: #F0D8E4; }
+  .task-card.tag-study { background: var(--blue-light); border-color: #D0E2F5; }
+  .task-card.tag-other { background: var(--warm); border-color: var(--border); }
+  .task-card.done { opacity: 0.4; }
+  .task-card.done .task-name { text-decoration: line-through; }
+
+  .check-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid #C4B5AB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+  }
+  .task-card.done .check-circle {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .check-svg { display: none; }
+  .task-card.done .check-svg { display: block; }
+
+  .task-body { flex: 1; min-width: 0; }
+  .task-name { font-size: 14px; color: var(--text-primary); line-height: 1.45; word-break: break-all; }
+  .task-time { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--text-hint);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .delete-btn:active { background: rgba(0,0,0,0.06); }
+
+  /* Free day */
+  .free-day {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-hint);
+  }
+  .free-icon { font-size: 40px; margin-bottom: 12px; }
+  .free-title { font-family: 'Noto Serif SC', serif; font-size: 18px; color: var(--text-secondary); margin-bottom: 6px; }
+  .free-sub { font-size: 13px; color: var(--text-hint); }
+
+  /* Add task button */
+  .add-area { padding: 0 20px; }
+  .add-toggle-btn {
+    width: 100%;
+    padding: 13px;
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-hint);
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'Noto Sans SC', sans-serif;
+    transition: all 0.15s;
+  }
+  .add-toggle-btn:active { background: var(--warm); }
+
+  /* Add form */
+  .add-form {
+    display: none;
+    margin-top: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .add-form.show { display: block; }
+  .add-form input, .add-form select {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: 'Noto Sans SC', sans-serif;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .add-form input:focus, .add-form select:focus { border-color: #C4B5AB; }
+  .form-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .form-row input, .form-row select { margin-bottom: 0; flex: 1; }
+  .form-btns { display: flex; gap: 8px; justify-content: flex-end; }
+  .btn-cancel {
+    padding: 10px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-secondary);
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+  .btn-save {
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--green);
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+  .btn-save:active { background: #7AAA6A; }
+
+  /* Bottom nav hint */
+  .bottom-hint {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-hint);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--text-primary);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="app-title">MATATA · 每日打卡</div>
+  <div class="date-nav">
+    <button class="nav-btn" onclick="changeDay(-1)">‹</button>
+    <div class="date-info">
+      <div class="date-main" id="dateMain"></div>
+      <div class="date-sub" id="dateSub"></div>
+      <div id="deadlineTag"></div>
+    </div>
+    <button class="nav-btn" onclick="changeDay(1)">›</button>
+  </div>
+</div>
+
+<div class="progress-section">
+  <div class="progress-row">
+    <span class="progress-label" id="progressLabel">今日进度</span>
+    <span class="progress-pct" id="progressPct">0%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+
+<div class="content" id="content"></div>
+
+<div class="add-area">
+  <button class="add-toggle-btn" onclick="toggleForm()">+ 添加任务</button>
+  <div class="add-form" id="addForm">
+    <input type="text" id="newName" placeholder="任务名称" />
+    <div class="form-row">
+      <input type="text" id="newTime" placeholder="时间（选填）" />
+      <select id="newTag">
+        <option value="routine">日常</option>
+        <option value="fitness">健身</option>
+        <option value="cantonese">粤语</option>
+        <option value="korean">韩语</option>
+        <option value="study">学业</option>
+        <option value="other">其他</option>
+      </select>
+    </div>
+    <div class="form-btns">
+      <button class="btn-cancel" onclick="toggleForm()">取消</button>
+      <button class="btn-save" onclick="addTask()">添加</button>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-hint">点击任务打卡 · 左右切换日期</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS = ['周日','周一','周二','周三','周四','周五','周六'];
+const MONTHS = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+const today = new Date();
+let offset = 0;
+let state = {};
+
+const ROUTINE = [
+  { id:'r1', name:'护肤 + 防晒', time:'07:15–07:30', tag:'routine' },
+  { id:'r2', name:'多邻国韩语', time:'22:20–22:40', tag:'korean' },
+];
+
+const DEADLINES = {
+  '2026-03-23':'小组作业截止',
+  '2026-04-07':'Ethics截止',
+  '2026-04-19':'Managerial Thinking截止',
+  '2026-04-21':'Entrepreneur截止',
+};
+
+const PLANS = {
+  '2026-03-16':{ fitness:[{name:'背部 + 手臂无器械训练',time:'45分钟'}], cantonese:[{name:'粤拼基础：看粤拼教学视频，了解声母韵母',time:'30分钟'}] },
+  '2026-03-17':{ study:[{name:'上课',time:'08:30–18:30'},{name:'家教课',time:'19:00–21:00'}], fitness:[{name:'睡前伸展',time:'5分钟'}], cantonese:[{name:'通勤听粤语播客「小房间」',time:'通勤途中'}] },
+  '2026-03-18':{ study:[{name:'上课',time:'08:30–15:30'}], fitness:[{name:'睡前轻量训练',time:'20分钟'}], cantonese:[{name:'粤拼练习：重点练六声调',time:'30分钟'}] },
+  '2026-03-19':{ fitness:[{name:'核心 + 下肢无器械训练',time:'45分钟'}], cantonese:[{name:'看《我们这一家》粤语版',time:'20分钟'}] },
+  '2026-03-20':{ study:[{name:'上课',time:'08:30–14:30'},{name:'家教课',time:'20:00–21:30'}], fitness:[{name:'下午拉伸',time:'15分钟'}], cantonese:[{name:'跟读素材 @主播宇婷，开口跟读',time:'下午完成'}] },
+  '2026-03-21':{ free:true },
+  '2026-03-22':{ fitness:[{name:'健身房训练',time:'45分钟'}], cantonese:[{name:'复习本周粤拼 + 词汇',time:'30分钟'}] },
+  '2026-03-23':{ fitness:[{name:'背部 + 手臂无器械训练',time:'45分钟'}], cantonese:[{name:'开始听播客「小房间」',time:'30分钟'}] },
+  '2026-03-24':{ study:[{name:'上课',time:'08:30–18:30'},{name:'家教课',time:'19:00–21:00'}], fitness:[{name:'睡前伸展',time:'5分钟'}], cantonese:[{name:'通勤听播客「小房间」',time:'通勤途中'}] },
+  '2026-03-25':{ study:[{name:'上课',time:'08:30–15:30'}], fitness:[{name:'睡前轻量训练',time:'20分钟'}], cantonese:[{name:'看《香港爱情故事》',time:'20分钟'}] },
+  '2026-03-26':{ fitness:[{name:'核心 + 下肢无器械训练',time:'45分钟'}], cantonese:[{name:'跟读打卡，录音听自己的发音',time:'30分钟'}] },
+  '2026-03-27':{ study:[{name:'上课',time:'08:30–14:30'},{name:'家教课',time:'20:00–21:30'}], fitness:[{name:'下午拉伸',time:'15分钟'}], cantonese:[{name:'学10个职场marketing词汇',time:'下午完成'}] },
+  '2026-03-28':{ free:true },
+  '2026-03-29':{ fitness:[{name:'健身房训练',time:'45分钟'}], cantonese:[{name:'复习本周新词 + 整理',time:'30分钟'}] },
+  '2026-03-30':{ fitness:[{name:'背部 + 手臂无器械训练',time:'45分钟'}], cantonese:[{name:'练粤语面试自我介绍，录音对比',time:'30分钟'}] },
+  '2026-03-31':{ study:[{name:'上课',time:'08:30–18:30'},{name:'家教课',time:'19:00–21:00'}], fitness:[{name:'睡前伸展',time:'5分钟'}], cantonese:[{name:'通勤听粤语播客',time:'通勤途中'}] },
+  '2026-04-01':{ study:[{name:'上课',time:'08:30–15:30'}], fitness:[{name:'睡前轻量训练',time:'20分钟'}], cantonese:[{name:'听播客「不浪漫故事」',time:'30分钟'}] },
+  '2026-04-02':{ fitness:[{name:'核心 + 下肢无器械训练',time:'45分钟'}], cantonese:[{name:'跟读打卡，重点练长句',time:'30分钟'}] },
+  '2026-04-03':{ study:[{name:'上课',time:'08:30–14:30'},{name:'家教课',time:'20:00–21:30'}], fitness:[{name:'下午拉伸',time:'15分钟'}], cantonese:[{name:'学职场表达：开会、汇报用语',time:'下午完成'}] },
+  '2026-04-04':{ free:true },
+  '2026-04-05':{ fitness:[{name:'健身房训练',time:'45分钟'}], cantonese:[{name:'复习本周职场词汇',time:'30分钟'}] },
+  '2026-04-06':{ fitness:[{name:'背部 + 手臂无器械训练',time:'45分钟'}], cantonese:[{name:'完整粤语面试模拟练习',time:'30分钟'}] },
+  '2026-04-07':{ study:[{name:'上课',time:'08:30–18:30'},{name:'家教课',time:'19:00–21:00'}], fitness:[{name:'睡前伸展',time:'5分钟'}], cantonese:[{name:'通勤听粤语播客',time:'通勤途中'}] },
+  '2026-04-08':{ study:[{name:'上课',time:'08:30–15:30'}], fitness:[{name:'睡前轻量训练',time:'20分钟'}], cantonese:[{name:'听播客「见面倾啦」',time:'30分钟'}] },
+  '2026-04-09':{ fitness:[{name:'核心 + 下肢无器械训练',time:'45分钟'}], cantonese:[{name:'跟读打卡，专注流利度',time:'30分钟'}] },
+  '2026-04-10':{ study:[{name:'上课',time:'08:30–14:30'},{name:'家教课',time:'20:00–21:30'}], fitness:[{name:'下午拉伸',time:'15分钟'}], cantonese:[{name:'和身边粤语母语者对话',time:'下午完成'}] },
+  '2026-04-11':{ free:true },
+  '2026-04-12':{ fitness:[{name:'健身房训练',time:'45分钟'}], cantonese:[{name:'总结四周进步 + 复习全部职场词汇',time:'30分钟'}] },
+};
+
+const SECTION_ORDER = ['routine','study','fitness','cantonese','korean','other'];
+const SECTION_LABELS = { routine:'每日固定', study:'学业', fitness:'健身', cantonese:'粤语', korean:'韩语', other:'其他' };
+
+function getKey(d) {
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function getDate() { const d=new Date(today); d.setDate(d.getDate()+offset); return d; }
+
+function initDay(key) {
+  const plan = PLANS[key];
+  if (!plan) { state[key]={free:false,tasks:ROUTINE.map(t=>({...t,id:t.id+'_'+key})),checked:{}}; return; }
+  if (plan.free) { state[key]={free:true,tasks:[],checked:{}}; return; }
+  let tasks = ROUTINE.map(t=>({...t,id:t.id+'_'+key}));
+  ['study','fitness','cantonese','other'].forEach(tag=>{ if(plan[tag]) plan[tag].forEach((t,i)=>tasks.push({id:tag+i+'_'+key,name:t.name,time:t.time,tag})); });
+  state[key]={free:false,tasks,checked:{}};
+}
+
+function day(key) { if(!state[key]) initDay(key); return state[key]; }
+
+function toggleCheck(key,id) {
+  const d=day(key); d.checked[id]=!d.checked[id];
+  if(d.checked[id]) showToast('已完成 ✓');
+  render();
+}
+
+function deleteTask(key,id,e) {
+  e.stopPropagation();
+  const d=day(key); d.tasks=d.tasks.filter(t=>t.id!==id); delete d.checked[id]; render();
+}
+
+function addTask() {
+  const name=document.getElementById('newName').value.trim(); if(!name) return;
+  const time=document.getElementById('newTime').value.trim();
+  const tag=document.getElementById('newTag').value;
+  const key=getKey(getDate()); const d=day(key);
+  if(d.free) d.free=false;
+  d.tasks.push({id:'c'+Date.now(),name,time,tag});
+  document.getElementById('newName').value='';
+  document.getElementById('newTime').value='';
+  document.getElementById('addForm').classList.remove('show');
+  showToast('任务已添加');
+  render();
+}
+
+function toggleForm() { document.getElementById('addForm').classList.toggle('show'); }
+function changeDay(dir) { offset+=dir; render(); }
+
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+function render() {
+  const date=getDate(); const key=getKey(date); const dow=date.getDay();
+  document.getElementById('dateMain').textContent=MONTHS[date.getMonth()]+date.getDate()+'日 '+DAYS[dow];
+  const isToday=getKey(today)===key;
+  document.getElementById('dateSub').textContent=isToday?'今天':'';
+  const dl=DEADLINES[key];
+  document.getElementById('deadlineTag').innerHTML=dl?'<span class="deadline-tag">⚠ '+dl+'</span>':'';
+
+  const d=day(key);
+
+  if(d.free&&d.tasks.length===0) {
+    document.getElementById('progressLabel').textContent='';
+    document.getElementById('progressPct').textContent='';
+    document.getElementById('progressFill').style.width='0%';
+    document.getElementById('content').innerHTML='<div class="free-day"><div class="free-icon">🌸</div><div class="free-title">周六自由日</div><div class="free-sub">充分享受自己的存在</div></div>';
+    return;
+  }
+
+  const tasks=d.tasks||[]; const checked=d.checked||{};
+  const total=tasks.length; const done=tasks.filter(t=>checked[t.id]).length;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('progressLabel').textContent='今日进度 '+done+'/'+total;
+  document.getElementById('progressPct').textContent=pct+'%';
+  document.getElementById('progressFill').style.width=pct+'%';
+
+  const secs={};
+  SECTION_ORDER.forEach(s=>secs[s]=[]);
+  tasks.forEach(t=>{ const s=secs[t.tag]!==undefined?t.tag:'other'; secs[s].push(t); });
+
+  let html='';
+  SECTION_ORDER.forEach(tag=>{
+    if(!secs[tag]||!secs[tag].length) return;
+    html+='<div class="section"><div class="section-label">'+SECTION_LABELS[tag]+'</div>';
+    secs[tag].forEach(t=>{
+      const done2=!!checked[t.id];
+      html+='<div class="task-card tag-'+t.tag+(done2?' done':'')+'" onclick="toggleCheck(\''+key+'\',\''+t.id+'\')">'
+        +'<div class="check-circle"><svg class="check-svg" width="11" height="11" viewBox="0 0 11 11" fill="none"><polyline points="1.5,5.5 4.5,8.5 9.5,2.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+        +'<div class="task-body"><div class="task-name">'+t.name+'</div>'+(t.time?'<div class="task-time">'+t.time+'</div>':'')+'</div>'
+        +'<button class="delete-btn" onclick="deleteTask(\''+key+'\',\''+t.id+'\',event)">×</button>'
+        +'</div>';
+    });
+    html+='</div>';
+  });
+  document.getElementById('content').innerHTML=html;
+}
+
+render();
+</script>
+</body>
+</html>
